@@ -223,6 +223,9 @@ Invocations a province with the gift may also weave upon a kingdom-mate, but onl
 
 ## Personality Spells
 
+### Fool's Gold
+- **Shared definition:** See Racial Spells above. Fool's Gold is also a Trickster personality spell; keep one shared spell definition.
+
 ### Magic Ward
 - **Type:** Offensive, timed
 - **Effect:** A curse on an enemy kingdom's magic — every spell they weave costs double the runes.
