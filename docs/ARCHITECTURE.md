@@ -15,9 +15,16 @@
 
 - **Hosting/deployment:** Vercel.
 - **Database:** Neon PostgreSQL.
-- Exilium must use its own Vercel project and Neon project/database, with separate credentials and environment configuration.
-- The application framework, authentication approach, database schema, and detailed deployment design remain open until separately designed and reviewed.
-- Do not copy Spartan infrastructure, schema, code, credentials, or operational assumptions.
+- Exilium uses its own Vercel project and Neon project/database, with separate credentials and environment configuration.
+- The initial application scaffold uses Next.js (TypeScript, App Router) and Neon's serverless driver.
+- No importer is implemented by this scaffold.
+
+## Database schema and migration ownership
+
+- The applied foundation schema is checked into `db/migrations/0001_foundation.sql` as a record of the SQL already applied to the Exilium Neon database.
+- **Do not execute this migration again.** It was applied and tested in the Neon project `exilium` on 2026-12-06.
+- Schema changes are managed by Claude through the Neon connector. A future migration must be separately authored, reviewed, and applied through that workflow before its status is represented as applied in the repository.
+- Do not run schema push, migration, seed, reset, or destructive database operations as part of routine app scaffolding.
 
 ## High-level flow
 
@@ -80,11 +87,12 @@ The hosting and execution design for the Discord component must be evaluated bef
 
 ## Data and deployment configuration
 
-- Store the Neon connection string as a secret environment variable (for example, `DATABASE_URL`) in local development and the appropriate Vercel environment settings.
+- Store the Neon connection string as a secret environment variable named `DATABASE_URL` in local development and the appropriate Vercel environment settings.
+- Keep Discord application credentials in `DISCORD_APPLICATION_ID`, `DISCORD_PUBLIC_KEY`, and `DISCORD_BOT_TOKEN`; never commit populated values.
 - Never commit populated environment files or credentials.
 - Use separate development/preview/production configuration deliberately; do not point previews at production data by default.
-- Define backup, restore, migration, and retention practices before production data is introduced.
+- Define backup, restore, and retention practices before production data is introduced.
 
 ## Implementation decisions still open
 
-The language/runtime, application framework, authentication provider, schema design, migration tooling, storage policy for original CSV files, and Discord execution model must be selected and documented before implementation. These choices must fit the confirmed Neon + Vercel foundation without borrowing Spartan's design by default.
+The storage policy for original CSV files, detailed importer behavior, and Discord execution model must be selected and documented before implementation. Do not infer unsupported Classic/Blitz aliases or game formulas.
