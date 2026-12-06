@@ -2,11 +2,13 @@
 
 ## Status
 
-This document describes the first import target based on a user-provided Classic export sample. It is a working contract, not a claim that every ERIS export version uses identical headers.
+This document describes the initial **Classic** import target based on a user-provided Classic export sample. It is a working contract, not a claim that every ERIS export version uses identical headers.
+
+**Blitz is not implemented or currently supported by the importer.** The data model should retain a server field so Blitz can be added later as a separate import path, but a Classic parser must not accept or misclassify Blitz exports.
 
 ## Server selection
 
-The importer must receive `classic` or `blitz` explicitly as import metadata. Do not guess the server from CSV contents.
+For the initial importer, the server must be explicitly set to `classic` as import metadata. Do not guess the server from CSV contents. Future Blitz support must be added deliberately with its own verified format and tests; until then, reject Blitz imports rather than treating them as Classic.
 
 ## Observed columns
 
