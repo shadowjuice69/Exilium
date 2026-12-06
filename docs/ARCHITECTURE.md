@@ -6,26 +6,43 @@
 2. **Immutable history:** imports create snapshots. New imports do not silently replace old ones.
 3. **Provenance:** retain import time, source type, source filename or identifier, parser version, and validation results.
 4. **Unknown is not zero:** absent, blank, malformed, and explicit zero values remain distinguishable.
-5. **Read-only game integration:** the bot reports and analyzes data; it does not perform game actions.
+5. **Project independence:** Exilium owns its infrastructure, credentials, data, and deployment configuration; it does not share Spartan resources.
 6. **Replaceable ingestion:** CSV and a future authorized ERIS API adapter feed the same domain model.
-7. **Testable calculations:** game formulas live in domain/services modules, not Discord command handlers.
-8. **Project independence:** Exilium owns its infrastructure, credentials, data, and deployment configuration; it does not share Spartan resources.
+7. **Testable calculations:** game formulas live in domain/services modules, independent of any future interface or bot.
 
 ## Confirmed infrastructure
 
 - **Hosting/deployment:** Vercel.
 - **Database:** Neon PostgreSQL.
-- Exilium must use its own Vercel project and Neon project/database, with separate credentials and environment configuration.
-- The application framework, authentication approach, database schema, and detailed deployment design remain open until separately designed and reviewed.
-- Do not copy Spartan infrastructure, schema, code, credentials, or operational assumptions.
+- Exilium uses its own Vercel project and Neon project/database, with separate credentials and environment configuration.
+- The initial application scaffold uses Next.js (TypeScript, App Router) and Neon's serverless driver.
+- No importer is implemented by this scaffold.
+- No Discord bot has been built or implemented. A Discord bot is future work only; its scope and technical design remain undecided.
 
-## High-level flow
+## Database schema and migration ownership
+
+- The foundation schema is recorded in `db/migrations/0001_foundation.sql`. It was applied to the Exilium Neon project `exilium` on 2026-12-06. **Do not execute it again.**
+- The history-integrity changes are recorded in `db/migrations/0002_history_integrity.sql`. Migration 0002 was applied and tested in the same Neon project on 2026-12-06. **Do not execute it again.**
+- Migration 0002 closes the two review gaps identified in migration 0001: it enforces same-kingdom relationships between snapshots, imports, provinces, and raw import rows; and it blocks accidental deletion or truncation of historical snapshot, raw-row, and spell data, including deletes caused by cascading foreign keys.
+- A deliberate history purge requires explicitly setting `exilium.allow_history_delete` to `on` within the same transaction. This is an exceptional administrative operation, not routine application behavior.
+- Schema changes are managed by Claude through the Neon connector. A future migration must be separately authored, reviewed, and applied through that workflow before its status is represented as applied in the repository.
+- Do not run schema push, migration, seed, reset, or destructive database operations as part of routine app scaffolding.
+
+## Current application scope
+
+- Classic is the initial game-server target.
+- Blitz is a future target and is not currently implemented.
+- There is no importer yet.
+- There is no Discord bot yet.
+- The current work is the website/application foundation and its connection to Exilium's own Neon database.
+
+## Planned high-level data flow
 
 ```text
 Classic CSV upload (initial target) / future authorized ERIS API
                          |
                          v
-                Import adapter + parser
+                Future import adapter
                          |
                          v
                Validation and preview
@@ -37,23 +54,26 @@ Classic CSV upload (initial target) / future authorized ERIS API
                          |
                    domain services
                          |
-              +----------+----------+
-              |                     |
-        Discord commands       Future web UI
+                   Future web UI
 ```
 
+This is a conceptual future flow, not a description of currently implemented importer or bot functionality.
+
 ## Proposed module boundaries
+
+These are possible future boundaries, not existing implemented modules:
 
 - `src/importers/eris-csv/`: Classic CSV decoding, header mapping, row parsing, validation, and import preview.
 - `src/importers/eris-api/`: future adapter only after official API authorization and documentation.
 - `src/domain/`: server, kingdom, province, snapshot, and typed value definitions.
 - `src/services/`: import orchestration, comparisons, rankings, and derived calculations.
-- `src/discord/`: command registration, authorization, linking, and presentation. No domain calculations.
-- `tests/`: parser fixtures, domain tests, service tests, and command authorization tests.
+- `tests/`: parser fixtures, domain tests, and service tests.
 
-## Import lifecycle
+A Discord bot may be considered as a separate future feature. It has not been built; no commands, authorization flow, hosting model, or execution architecture are established.
 
-1. Identify the server explicitly. The first implementation accepts Classic; Blitz must not be accepted as implemented until its importer and validation are built.
+## Future import lifecycle
+
+1. Identify the server explicitly. The first implementation should accept Classic; Blitz must not be accepted as implemented until its importer and validation are built.
 2. Parse the file without writing records.
 3. Validate required headers, row shape, numeric fields, duplicate province rows, and age/period consistency.
 4. Return a preview with row counts and warnings.
@@ -67,24 +87,14 @@ Names may change and may not be globally unique. Use stable source identifiers w
 
 Historical comparisons must compare compatible server and game-period data. Missing values must remain null/unknown rather than being coerced to zero.
 
-## Discord security model
-
-- A kingdom must be linked through an explicit, short-lived, single-use verification flow.
-- A kingdom's authorized leader controls bot enablement and sharing.
-- Enforce read-only permissions in code, not merely in command descriptions.
-- Check authorization on every command and data access.
-- Avoid exposing one kingdom's private data to another.
-- Keep tokens and link secrets out of logs and public repository files.
-
-The hosting and execution design for the Discord component must be evaluated before implementation; this document does not assume a persistent bot process runs inside Vercel.
-
 ## Data and deployment configuration
 
-- Store the Neon connection string as a secret environment variable (for example, `DATABASE_URL`) in local development and the appropriate Vercel environment settings.
+- Store the Neon connection string as a secret environment variable named `DATABASE_URL` in local development and the appropriate Vercel environment settings.
+- Empty Discord application placeholders may remain in `.env.example` for possible future use. No Discord credentials are currently required or configured for an implemented bot.
 - Never commit populated environment files or credentials.
 - Use separate development/preview/production configuration deliberately; do not point previews at production data by default.
-- Define backup, restore, migration, and retention practices before production data is introduced.
+- Define backup, restore, and retention practices before production data is introduced.
 
 ## Implementation decisions still open
 
-The language/runtime, application framework, authentication provider, schema design, migration tooling, storage policy for original CSV files, and Discord execution model must be selected and documented before implementation. These choices must fit the confirmed Neon + Vercel foundation without borrowing Spartan's design by default.
+The storage policy for original CSV files, detailed importer behavior, and whether/when to build a Discord bot remain open. The Discord bot's architecture and hosting model should be decided only when that feature is actually scoped. Do not infer unsupported Classic/Blitz aliases or game formulas.
