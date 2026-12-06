@@ -2,32 +2,41 @@
 
 **Exiled Reign kingdom management, intelligence, and Discord bot system.**
 
-Exilium is a community-oriented toolkit for organizing kingdom information from authorized Exiled Reign data sources. The project is designed to support **Classic** and **Blitz** as separate game servers, preserve imported snapshots, and provide useful kingdom analysis without taking in-game actions.
+Exilium is a community-oriented toolkit for organizing kingdom information from authorized Exiled Reign data sources. The project is designed to support **Classic** first and **Blitz** as a separate, future server target, preserve imported snapshots, and provide useful kingdom analysis without taking in-game actions.
 
-> **Project status:** Foundation stage. CSV export ingestion is the first supported data path. ERIS API integration is planned only when official access and documentation are available.
+> **Project status:** Foundation stage. The initial importer targets Classic CSV exports. Blitz ingestion is planned but is not implemented or currently supported. ERIS API integration is planned only when official access and documentation are available.
 
 ## Goals
 
-- Import and validate ERIS CSV exports.
-- Keep Classic and Blitz data isolated.
+- Import and validate ERIS CSV exports, beginning with Classic.
+- Keep Classic and any future Blitz data isolated.
 - Preserve source files and historical snapshots; never silently overwrite prior imports.
 - Build normalized province, kingdom, and snapshot records.
 - Provide kingdom overviews, province profiles, comparisons, and military/economy analysis.
 - Offer a Discord interface for authorized kingdom members.
 - Keep ingestion independent from Discord so future official API integration can reuse the domain and services.
 
+## Infrastructure
+
+- **Vercel** is the chosen hosting and deployment platform.
+- **Neon** is the chosen PostgreSQL database provider.
+- Exilium will use its own Vercel project, Neon project/database, credentials, and configuration. It will not share Spartan infrastructure, databases, code, or secrets.
+
+Framework, schema, authentication, and the detailed deployment design remain implementation decisions and must be documented before they are introduced.
+
 ## Planned capabilities
 
-1. **CSV import:** upload, parse, validate, preview, and commit supported exports.
+1. **Classic CSV import:** upload, parse, validate, preview, and commit supported Classic exports.
 2. **Kingdom intelligence:** province profiles, kingdom summaries, rankings, and snapshot comparisons.
 3. **Strategy tools:** military readiness, OPA/DPA, TPA/WPA, economy, and building-efficiency calculations where source data supports them.
 4. **Discord bot:** read-only reporting and analysis, with kingdom-controlled linking and sharing.
-5. **Official ERIS integration:** a future adapter, gated on authorized API access.
+5. **Blitz support:** a separate future importer and server namespace; not part of the initial Classic implementation.
+6. **Official ERIS integration:** a future adapter, gated on authorized API access.
 
-## Supported servers
+## Server boundaries
 
-- **Classic** — isolated server namespace.
-- **Blitz** — isolated server namespace.
+- **Classic** — initial implementation target.
+- **Blitz** — future target; not currently implemented.
 
 A province or kingdom identity must always be scoped to its server. Never merge records across servers just because names match.
 
@@ -67,11 +76,12 @@ The source directories will be introduced as implementation work begins; this in
 
 ## Current next steps
 
-1. Agree on the initial runtime, database, and deployment choices.
-2. Implement a CSV parser with fixture-based tests.
-3. Define the normalized data model and import preview/commit flow.
-4. Add read-only Discord commands after the data layer is reliable.
+1. Confirm the initial runtime and application structure for Vercel.
+2. Design the Neon-backed data model and import lifecycle before creating tables or migrations.
+3. Implement a Classic CSV parser with fixture-based tests.
+4. Define the normalized data model and import preview/commit flow.
+5. Add read-only Discord commands after the data layer is reliable.
 
 ## Contributing
 
-Issues and pull requests are welcome. Please include the affected server (Classic or Blitz), a sanitized sample when reporting import issues, and expected versus actual behavior. Never attach credentials or private kingdom data to public issues.
+Issues and pull requests are welcome. Please identify the affected server (Classic or future Blitz), include a sanitized sample when reporting import issues, and describe expected versus actual behavior. Never attach credentials or private kingdom data to public issues.
